@@ -1,0 +1,74 @@
+#include <bits/stdc++.h>
+#define pii pair <int, int>
+#define fi first
+#define se second
+#define endl '\n'
+#define rt return
+#define int long long
+#define el cout << endl;
+#define ed cout << "\n_____________________________\n"
+#define spc(x) fixed << setprecision(x)
+#define IOS ios_base::sync_with_stdio(0); cin.tie(0); cout.tie(0);
+using namespace std;
+
+const long long oo = 1e18;
+const int mod = 1e9 + 7;
+const int N = 1e5 + 5;
+
+struct point { int x, y; };
+struct  vt   { int x, y; };
+
+int n;
+point a[N];
+
+struct cmp
+{
+    bool operator()(const point &u, const point &v)
+    const {return u.x < v.x || (u.x == v.x && u.y < v.y);}
+};
+
+int cross(const point &u, const point &v, const point &w)
+{
+    vt uv = {v.x - u.x, v.y - u.y};
+    vt uw = {w.x - u.x, w.y - u.y};
+    return uv.x * uw.y - uv.y * uw.x;
+}
+
+signed main()
+{
+    IOS;
+    cin >> n;
+    for (int i = 1; i <= n; i++) cin >> a[i].x >> a[i].y;
+    sort(a + 1, a + n + 1, cmp());
+
+    vector <point> up;
+    for (int i = 1; i <= n; i++)
+    {
+        while (up.size() >= 2 && cross(up[up.size() - 2], up[up.size() - 1], a[i]) >= 0) up.pop_back();
+        up.push_back(a[i]);
+    }   up.pop_back();
+
+    vector <point> low;
+    for (int i = n; i >= 1; i--)
+    {
+        while (low.size() >= 2 && cross(low[low.size() - 2], low[low.size() - 1], a[i]) >= 0) low.pop_back();
+        low.push_back(a[i]);
+    }
+
+    vector <point> hull;
+    hull.insert(hull.end(), up.begin(), up.end());
+    hull.insert(hull.end(), low.begin(), low.end());
+
+    int areas = 0;
+    for (int i = 1; i < hull.size(); i++)
+        areas += hull[i - 1].x * hull[i].y - hull[i - 1].y * hull[i].x;
+
+    cout << fixed << setprecision(1) << abs(areas / 2.0);
+    return 0;
+}
+/*NOTE
+Nếu 1 điểm nằm bên phải so với cạnh đang xét (tích vô hướng < 0), thì có khả năng
+đỉnh đó và đỉnh đầu cạnh là đỉnh nằm trên bao lồi => push đỉnh đang xét vào
+Còn nếu đỉnh có nằm bên trái (tích vô hướng >= 0) thì đỉnh đó có khả năng nằm trên bao lồi,
+còn đỉnh đầu cạnh thì không nằm trên bao lồi => pop đỉnh đó ra và push đỉnh đang xét vào
+*/
